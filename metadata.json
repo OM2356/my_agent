@@ -1,0 +1,6 @@
+{
+  "name": "Gemini ADK Agent Studio",
+  "description": "Full-stack multi-agent AI workbench powered by Google Gemini and Google Agent Development Kit (ADK) architecture with persistent SQLite memory, callable tools, observability, and evaluation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
