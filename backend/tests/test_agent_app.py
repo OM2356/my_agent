@@ -28,7 +28,24 @@ def test_health_endpoint():
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
+    assert body["runtime"] == "python-fastapi-adk"
     assert "apiKeyConfigured" in body
+    assert "database" in body
+
+
+def test_catalog_dashboard_and_settings_endpoints():
+    catalog = client.get("/api/catalog")
+    assert catalog.status_code == 200
+    assert len(catalog.json()["agents"]) == 4
+    assert len(catalog.json()["tools"]) >= 9
+
+    dash = client.get("/api/dashboard")
+    assert dash.status_code == 200
+    assert "metrics" in dash.json()
+
+    settings_res = client.get("/api/settings")
+    assert settings_res.status_code == 200
+    assert "geminiModel" in settings_res.json()["settings"]
 
 
 def test_calculator_tool_accuracy_and_safety():
@@ -49,7 +66,7 @@ def test_datetime_timezone_tool():
     res = get_current_datetime("Tokyo")
     assert res["status"] == "success"
     assert res["timezone"] == "Asia/Tokyo"
-    assert "iso" in res
+    assert "isoUtc" in res
 
 
 def test_unit_converter_tool():
@@ -58,26 +75,29 @@ def test_unit_converter_tool():
     assert abs(res["result"] - 26.218757) < 0.01
 
 
-def test_session_and_memory_persistence():
-    # Create conversation
-    created = client.post("/api/conversations", json={"title": "Test Session", "agent_id": "general_assistant"})
+def test_session_memory_and_knowledge_persistence():
+    created = client.post("/api/conversations", json={"title": "Test Session", "agentId": "general_assistant"})
     assert created.status_code == 201
     convo_id = created.json()["conversation"]["id"]
 
-    # Persist memory via tool & API
     mem_res = save_long_term_memory("test_framework", "pytest", category="preference", importance=4)
     assert mem_res["status"] == "success"
     recalled = recall_long_term_memory("pytest")
     assert any(m["key"] == "test_framework" for m in recalled["memories"])
 
-    # Fetch conversation
+    doc_res = client.post(
+        "/api/knowledge",
+        json={"title": "Vercel Deployment Note", "tags": "vercel,postgres", "content": "Use DATABASE_URL for PostgreSQL."},
+    )
+    assert doc_res.status_code == 201
+    doc_id = doc_res.json()["document"]["id"]
+    assert client.delete(f"/api/knowledge/{doc_id}").status_code == 200
+
     fetched = client.get(f"/api/conversations/{convo_id}")
     assert fetched.status_code == 200
     assert fetched.json()["conversation"]["title"] == "Test Session"
 
-    # Delete conversation
-    deleted = client.delete(f"/api/conversations/{convo_id}")
-    assert deleted.status_code == 200
+    assert client.delete(f"/api/conversations/{convo_id}").status_code == 200
 
 
 def test_agent_chat_endpoint_and_error_handling():

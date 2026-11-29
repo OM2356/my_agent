@@ -58,6 +58,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ agents, tools }) =
           </div>
         )}
 
+        {data?.ephemeralDbWarning && (
+          <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200">
+            <span className="font-semibold">Ephemeral Storage Notice:</span> Running on Vercel without a PostgreSQL{' '}
+            <code className="font-mono">DATABASE_URL</code>. Configure <code className="font-mono">DATABASE_URL</code> in Vercel Environment Variables for durable production persistence.
+          </div>
+        )}
+
         {/* KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
@@ -66,7 +73,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ agents, tools }) =
               {loading ? '...' : data?.apiKeyConfigured ? 'Operational' : 'Key Required'}
             </div>
             <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 truncate">
-              Model: {data?.model || 'gemini-4-hydrogen'}
+              {data?.model || 'gemini-4-hydrogen'} · {data?.database || 'sqlite'}
             </div>
           </div>
 

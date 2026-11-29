@@ -14,14 +14,20 @@ import type {
   ToolLogItem,
 } from '../types';
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
     ...options,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((data as { error?: string }).error || `Request failed with status ${res.status}`);
+    throw new Error((data as { error?: string; detail?: string }).error || (data as { detail?: string }).detail || `Request failed with status ${res.status}`);
   }
   return data as T;
 }
@@ -32,9 +38,10 @@ export const api = {
       status: string;
       apiKeyConfigured: boolean;
       database: string;
+      persistenceWarning?: string | null;
       adkArchitecture: string;
       activeModel: string;
-      timestamp: string;
+      timestamp?: string;
     }>('/api/health'),
 
   getCatalog: () => requestJson<{ agents: AgentProfile[]; tools: ToolInfo[] }>('/api/catalog'),
@@ -105,7 +112,13 @@ export const api = {
       body: JSON.stringify({ caseIds }),
     }),
 
-  getSettings: () => requestJson<{ settings: AppSettings; apiKeyConfigured: boolean }>('/api/settings'),
+  getSettings: () =>
+    requestJson<{
+      settings: AppSettings;
+      apiKeyConfigured: boolean;
+      database?: string;
+      ephemeralDbWarning?: boolean;
+    }>('/api/settings'),
 
   updateSettings: (partial: Partial<AppSettings>) =>
     requestJson<{ settings: AppSettings }>('/api/settings', {
@@ -150,7 +163,7 @@ export async function streamChat(
   callbacks: StreamCallbacks,
   signal?: AbortSignal
 ): Promise<void> {
-  const res = await fetch('/api/chat/stream', {
+  const res = await fetch(apiUrl('/api/chat/stream'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

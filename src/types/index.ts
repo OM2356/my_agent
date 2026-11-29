@@ -171,6 +171,8 @@ export interface AppSettings {
 export interface DashboardData {
   status: string;
   apiKeyConfigured: boolean;
+  database?: string;
+  ephemeralDbWarning?: boolean;
   model: string;
   multiAgentEnabled: boolean;
   memoryEnabled: boolean;

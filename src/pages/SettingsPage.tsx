@@ -80,12 +80,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 apiKeyConfigured ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
               }`}
             >
-              {apiKeyConfigured ? 'GEMINI_API_KEY Active' : 'GEMINI_API_KEY Not Detected'}
+              {apiKeyConfigured ? 'API Key Active' : 'GOOGLE_API_KEY Not Detected'}
             </span>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            API credentials are managed strictly on the server via environment variables (AI Studio Secrets panel or local{' '}
-            <code className="font-mono">.env</code> file) and are never exposed to the browser.
+            API credentials (<code className="font-mono">GOOGLE_API_KEY</code> / <code className="font-mono">GEMINI_API_KEY</code>) are managed strictly on the server via environment variables (Vercel Environment Variables, AI Studio Secrets, or local{' '}
+            <code className="font-mono">.env</code>) and are never exposed to the browser.
           </p>
         </div>
 
